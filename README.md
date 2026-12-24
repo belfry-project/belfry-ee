@@ -4,6 +4,8 @@ The default Execution Environment for [Belfry](https://github.com/belfry-project
 
 It is a continuation of [AWX EE](https://github.com/ansible/awx-ee), the default Execution Environment for AWX. Inside Belfry it keeps the managed name "AWX EE (latest)", so existing job templates keep working.
 
+**Coming from AWX 24.6.1? [Read what changes](https://belfry-project.github.io/docs/changes-since-awx/)**, including the newer ansible-core and Python in this image.
+
 AWX and Ansible are trademarks of Red Hat, Inc. Belfry is not affiliated with or endorsed by Red Hat, Inc.
 
 ## Build the image locally
