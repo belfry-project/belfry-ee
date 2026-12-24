@@ -1,0 +1,12 @@
+---
+# Critical and high vulnerabilities accepted in the EE image, used by the
+# "Check for new vulnerabilities" step of CI (belfry-project/.github
+# actions/image-cve-diff). Every entry needs a statement (why it is accepted)
+# and an expired_at review date; the check fails once an entry has expired.
+vulnerabilities:
+  - id: CVE-2025-47273
+    statement: >-
+      setuptools vendored inside pip's own wheel (ensurepip/pip _vendor), not
+      used at runtime; the installed setuptools is >=78.1.1 (requirements in
+      execution-environment.yml)
+    expired_at: 2027-03-31
