@@ -60,7 +60,7 @@ dependencies:
     openssl-devel [platform:rpm compile]
   python: |
     # awxkit of the latest Belfry release (an EE release is made before the belfry release of the same version)
-    https://github.com/belfry-project/belfry/releases/download/1.2.0/awxkit-1.2.0-py3-none-any.whl
+    https://github.com/belfry-project/belfry/releases/download/1.3.1/awxkit-1.3.1-py3-none-any.whl
     git+https://github.com/ansible/ansible-sign@f7fab0e08e79c2e665b49ac6bc377c90faa4a92b
     ncclient
     paramiko
@@ -94,10 +94,10 @@ additional_build_steps:
     # too little when GitHub's release downloads are slow
     - >-
       RUN curl -fsSL --retry 5 --retry-all-errors --retry-delay 10 --connect-timeout 30 --max-time 300
-      -o /tmp/awx-awx.tar.gz https://github.com/belfry-project/belfry/releases/download/1.2.0/awx-awx-1.2.0.tar.gz
+      -o /tmp/awx-awx.tar.gz https://github.com/belfry-project/belfry/releases/download/1.3.1/awx-awx-1.3.1.tar.gz
       && ansible-galaxy collection install /tmp/awx-awx.tar.gz --collections-path /usr/share/ansible/collections
       && rm -f /tmp/awx-awx.tar.gz
-    - COPY --from=ghcr.io/belfry-project/receptor:v1.6.9-belfry.1@sha256:da242ce78920b2fb16af19499175f4f73aff75979b8983314da3aff5cffdb9ed /usr/bin/receptor /usr/bin/receptor
+    - COPY --from=ghcr.io/belfry-project/receptor:v1.6.9-belfry.2@sha256:68f04866e27d70d74cfd8a8e9d1e18c6edf90282b562b2f783577975780da248 /usr/bin/receptor /usr/bin/receptor
     - RUN mkdir -p /var/run/receptor
     - RUN git lfs install --system
     # SymLink `python` -> `python3.14`
