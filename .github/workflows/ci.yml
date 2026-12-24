@@ -5,6 +5,12 @@ name: CI
 on:
   pull_request:
     branches: [main]
+    # A change that only touches Markdown files (README.md, LICENSE.md) does
+    # not change the image. No branch protection or ruleset requires these
+    # checks today; with required checks, use a path-filter job instead,
+    # because a workflow skipped by paths-ignore leaves a required check pending.
+    paths-ignore:
+      - '*.md'
 
 permissions:
   contents: read
@@ -13,6 +19,10 @@ jobs:
   podman:
     runs-on: ubuntu-latest
     name: Podman
+    # A new push to the pull request replaces this run; it publishes nothing
+    concurrency:
+      group: ci-podman-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
 
@@ -32,6 +42,11 @@ jobs:
   docker:
     runs-on: ubuntu-latest
     name: Docker
+    # This job publishes belfry-ee:pr-<number>, so it is never cancelled: a
+    # newer run waits for the running one and replaces older waiting runs
+    concurrency:
+      group: ci-docker-${{ github.event.pull_request.number }}
+      cancel-in-progress: false
     permissions:
       contents: read
       packages: write
