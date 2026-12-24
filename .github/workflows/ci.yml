@@ -64,3 +64,11 @@ jobs:
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
           docker tag "${IMAGE}:latest" "${IMAGE}:${TAG}"
           docker push "${IMAGE}:${TAG}"
+
+      # Fails when the image has critical or high vulnerabilities that :main
+      # does not have; accepted ones are listed in .trivyignore.yaml
+      - name: Check for new vulnerabilities
+        uses: belfry-project/.github/actions/image-cve-diff@main
+        with:
+          image: ghcr.io/belfry-project/belfry-ee:latest
+          base: ghcr.io/belfry-project/belfry-ee:main
