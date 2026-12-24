@@ -74,6 +74,7 @@ dependencies:
     pyyaml
     six
     receptorctl
+    werkzeug==2.2.2  # THROWAWAY TEST: known-vulnerable
     setuptools>=78.1.1  # CVE-2025-47273
 additional_build_steps:
   prepend_base:
