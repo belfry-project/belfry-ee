@@ -100,7 +100,7 @@ additional_build_steps:
       && echo "12cca1bf2b7bccd406c4c2eeef9b7aba08f5e2ff0410443a474e5dc04bae4d58  /tmp/awx-awx.tar.gz" | sha256sum -c -
       && ansible-galaxy collection install /tmp/awx-awx.tar.gz --collections-path /usr/share/ansible/collections
       && rm -f /tmp/awx-awx.tar.gz
-    - COPY --from=ghcr.io/belfry-project/receptor:v1.6.9-belfry.2@sha256:68f04866e27d70d74cfd8a8e9d1e18c6edf90282b562b2f783577975780da248 /usr/bin/receptor /usr/bin/receptor
+    - COPY --from=ghcr.io/belfry-project/receptor:v1.6.11-belfry.1@sha256:953a41a4182fa1bfd711ed14186115e99073939c0c2f7b3d81216be196f0c7e3 /usr/bin/receptor /usr/bin/receptor
     - RUN mkdir -p /var/run/receptor
     - RUN git lfs install --system
     # SymLink `python` -> `python3.14`
