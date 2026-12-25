@@ -36,9 +36,9 @@ jobs:
     runs-on: ${{ matrix.runner }}
     name: Build ${{ matrix.platform }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.12"
 
@@ -47,9 +47,9 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
 
-      - uses: docker/login-action@v3
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -71,7 +71,7 @@ jobs:
           touch "digests/${digest#sha256:}"
 
       - name: Upload digest
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: digest-${{ strategy.job-index }}
           path: digests/*
@@ -89,15 +89,15 @@ jobs:
       attestations: write
     steps:
       - name: Download digests
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           path: digests
           pattern: digest-*
           merge-multiple: true
 
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
 
-      - uses: docker/login-action@v3
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -105,15 +105,29 @@ jobs:
 
       # Releases are published by release.yml. :latest is the newest final
       # release, so main builds only publish :main and :main-<sha>.
+      # These tags go into the repository that also holds the releases
+      # (ghcr.io/belfry-project/belfry-ee:<version> and :latest) and get an
+      # attestation, so a branch must never be able to write a release tag:
+      # main builds publish :main and :main-<sha>, manual runs of another
+      # branch only :branch-<name>, and runs on tags are refused.
       - name: Determine tags
         id: tags
+        env:
+          REF_TYPE: ${{ github.ref_type }}
         run: |
+          if [ "${REF_TYPE}" != branch ]; then
+            echo "::error::Images are only published from branches, not from ${REF_TYPE} ${GITHUB_REF_NAME}"
+            exit 1
+          fi
           if [ "$GITHUB_REF_NAME" = "main" ]; then
             tag=main
             echo "tags=--tag=${IMAGE}:main --tag=${IMAGE}:main-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
           else
-            # Manual runs on other branches only publish a tag named after the branch
-            tag="${GITHUB_REF_NAME//\//-}"
+            tag="branch-${GITHUB_REF_NAME//\//-}"
+            if ! [[ "${tag}" =~ ^branch-[A-Za-z0-9_][A-Za-z0-9_.-]{0,100}$ ]]; then
+              echo "::error::${tag} is not usable as an image tag"
+              exit 1
+            fi
             echo "tags=--tag=${IMAGE}:${tag}" >> "$GITHUB_OUTPUT"
           fi
           echo "tag=${tag}" >> "$GITHUB_OUTPUT"
@@ -137,16 +151,17 @@ jobs:
           echo "digest=${digest}" >> "$GITHUB_OUTPUT"
 
       # Signed statement of which repository, commit and workflow built the image.
-      # Verify with: gh attestation verify oci://<image> --owner belfry-project
+      # A development build is not a release: do not use it to verify a release.
+      # Verify releases as described on the site (verify-images).
       - name: Attest build provenance
-        uses: actions/attest-build-provenance@v4
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-name: ${{ env.IMAGE }}
           subject-digest: ${{ steps.digest.outputs.digest }}
           push-to-registry: true
 
       - name: Generate SBOM
-        uses: anchore/sbom-action@v0
+        uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # v0.24.0
         with:
           image: ${{ env.IMAGE }}@${{ steps.digest.outputs.digest }}
           format: spdx-json
@@ -154,7 +169,7 @@ jobs:
           upload-artifact: false
 
       - name: Attest SBOM
-        uses: actions/attest-sbom@v4
+        uses: actions/attest-sbom@c604332985a26aa8cf1bdc465b92731239ec6b9e # v4.1.0
         with:
           subject-name: ${{ env.IMAGE }}
           subject-digest: ${{ steps.digest.outputs.digest }}
