@@ -85,14 +85,14 @@
       "versioning": "regex:^v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-belfry\\.(?<build>\\d+)$"
     },
     {
-      "description": "awxkit and the awx.awx collection come from the same Belfry release; update them together",
+      "description": "The awxkit wheel and the awx.awx collection are pinned with their SHA-256 in execution-environment.yml; a version-only change would fail the build or drop the pin. Update them with tools/pin-belfry-release.sh <version>",
       "matchDatasources": [
         "github-releases"
       ],
       "matchPackageNames": [
         "belfry-project/belfry"
       ],
-      "groupName": "Belfry release (awxkit and awx.awx)"
+      "enabled": false
     }
   ]
 }
