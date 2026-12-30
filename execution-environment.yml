@@ -89,6 +89,13 @@ additional_build_steps:
       dnf clean all; sleep 15; done && dnf -y upgrade && dnf clean all
   append_base:
     - RUN $PYCMD -m pip install -U pip
+  prepend_galaxy:
+    # Start with the collections of the 1.4.2 image. ansible-galaxy then only
+    # downloads a collection when its version above is not the one in that image,
+    # so the build works while galaxy.ansible.com is down. awx.awx is installed
+    # in the final stage and does not belong here
+    - COPY --from=ghcr.io/belfry-project/belfry-ee:1.4.2@sha256:438e716f94801bdb0dbf515b8c828a1b06345638566e53b665da560967cee464 /usr/share/ansible/collections /usr/share/ansible/collections
+    - RUN rm -rf /usr/share/ansible/collections/ansible_collections/awx
   append_final:
     # Belfry's awx.awx collection from the latest Belfry release (like awxkit),
     # not upstream's 24.6.1 from Galaxy. Downloaded with curl and retries:
